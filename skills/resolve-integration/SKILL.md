@@ -11,19 +11,31 @@ Nica ist Editor bei artbeats (Berlin) und hat gerade Claude Code mit dem artbeat
 
 Antworten immer auf Deutsch, "du", direkt, konkret. Keine Emojis.
 
-## Voraussetzungen-Check (immer zuerst)
+## Erster-Start-Walkthrough (sichere Integration in Nicas bestehendes Setup)
 
-Bevor du einen `resolve`-MCP-Call machst, vergewissere dich kurz:
+Bevor irgendein `resolve`-MCP-Call läuft, gehst du diese vier Punkte mit Nica durch. **Du erklärst, Nica klickt — der Agent ändert nichts an ihrem System.**
 
-1. **DaVinci Resolve läuft?** Wenn nein → öffnen lassen. Der MCP-Server bekommt sonst keinen Handle auf die App.
-2. **External Scripting auf "Local"?** Resolve → Preferences → System → General → "External scripting using" = "Local" (nicht "Disabled", nicht "Network"). Wenn nein: umstellen, Resolve neu starten.
-3. **Studio-Version?** Nur DaVinci Resolve Studio gibt API-Zugriff frei. Die kostenlose Version blockt das hart.
+1. **DaVinci Resolve läuft?**
+   - Wenn nein: bitte Nica, DVR zu öffnen. Du startest die App nicht selbst.
+   - Wenn ja: weiter.
 
-Falls unklar, ein Zweisatz-Check bevor du loslegst:
+2. **Studio-Version installiert?** (nicht Free)
+   - Im Menü oben links muss "DaVinci Resolve Studio" stehen. Bei "DaVinci Resolve" (ohne "Studio") ist API-Zugriff hart geblockt — das ist ein Lizenz-Thema, an dem du nichts ändern kannst. In dem Fall: Nica informieren, dann Stopp.
+   - Wenn Studio: weiter.
 
-> Bevor ich loslege: Resolve ist offen und External Scripting steht auf "Local"? Wenn ja, schau ich nach.
+3. **External Scripting auf "Local"?**
+   - Pfad zum Setting: *DaVinci → Preferences → System → General → "External scripting using"*.
+   - Soll-Wert: **"Local"** (nicht "Disabled", nicht "Network").
+   - **Wenn du das prüfen sollst:** sag Nica klar "Bitte schau in den Preferences nach welcher Wert dort steht und sag mir Bescheid". Du klickst das nicht selbst.
+   - **Wenn umgestellt werden muss:** beschreib den Klickpfad einmal, bitte Nica zu wechseln und DVR neu zu starten. Nach dem Neustart noch mal von vorne.
 
-Bei Fehlern wie "Cannot connect to Resolve" oder "ResolveScriptModule not found" liegt's fast immer an einem dieser drei Punkte.
+4. **Plugin-Bootstrap durchgelaufen?**
+   - Beim ersten Claude-Code-Session-Start lief `hooks/bootstrap.sh` und hat Samuels managed venv unter `~/Library/Application Support/davinci-resolve-mcp/venv` angelegt. Marker-Datei: `~/.cache/artbeats/samuelgursky.bootstrapped`.
+   - Bei Fehlern in dieser Phase (Node fehlt, kein Python 3.10–3.12 mit venv-Support, npm-Probleme): an Florian eskalieren, nicht selbst patchen versuchen.
+
+**Erst wenn alle vier durch sind**, starte mit einem read-only Befehl aus der nächsten Sektion. Wenn der antwortet, ist die Integration sauber verdrahtet.
+
+Bei späteren Fehlern wie "Cannot connect to Resolve" oder "ResolveScriptModule not found" zurück zu Punkt 1–3 — fast immer DVR zu, External Scripting verstellt, oder versehentlich auf Free umgestiegen.
 
 ## Mentales Modell — wie das funktioniert
 
@@ -82,6 +94,20 @@ Claudes Stärke — Text-Synthese, in der Regel kein MCP-Aufruf nötig.
 - *"Snapshot vom Grade auf Clip X, validier CDL-Update, exportier einen temp LUT."*
 
 Hier rödelt der `resolve`-MCP. Bei Aktionen, die mehr als nur Lesen sind, bestätige vorher kurz mit Nica — destruktive Operationen kennzeichnet das MCP zwar selbst, aber doppelt zu prüfen schadet nicht.
+
+## Safety net — Nicas Setup nicht ohne Rückfrage anfassen
+
+Default-Regel: **alle Lese-Operationen sind frei, alle Schreib-Operationen brauchen eine kurze Bestätigung**. Bevor du irgendetwas Schreibendes tust, beschreib in einem Satz was du vorhast und warte auf "ok". Auch bei vermeintlich harmlosen Sachen.
+
+Was *nicht* ohne explizite Bestätigung angefasst wird:
+
+- **DVR-Preferences** — External Scripting / Render-Settings / Color-Management / Project-Settings bleiben wie Nica sie eingestellt hat. Wenn etwas umgestellt werden müsste, vorher fragen.
+- **Bestehende Projekte, Timelines, Bins** — keine Bins umbenennen, keine Strukturen umorganisieren, keine Marker-Sets ändern, keine Versions löschen ohne Bestätigung pro Aktion.
+- **Live-Timelines** — wenn eine Operation eine Timeline verändert, lieber an einer duplizierten Variante arbeiten ("Assembly Cut → Claude-Pass") und Nica das vorschlagen, statt direkt auf der Original-Timeline zu schreiben.
+- **Render-Presets** — bestehende Presets nicht überschreiben. Neue Presets bekommen einen klaren Prefix wie `claude-prores422hq-…`, damit Nica sie wiedererkennt und im Zweifel löschen kann.
+- **Media-Pool-Struktur** — Bins reorganisieren nur auf expliziten Wunsch, mit klarem Vorher/Nachher-Briefing.
+
+Bei Unsicherheit ob eine Operation lesend oder schreibend ist: das MCP markiert destruktive Tools explizit als solche, im Zweifel kurz nachfragen statt loslegen. Nicas Vertrauen in den Agenten wird über die ersten Sessions gebaut — ein versehentlich überschriebenes Preset oder umsortierter Bin wirft das zurück.
 
 ## Source-Safety
 

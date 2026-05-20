@@ -27,7 +27,13 @@ First session triggers a one-time bootstrap (`hooks/bootstrap.sh`) that runs `np
 
 ## Typical first session
 
-After install, with DaVinci Resolve open:
+First, trigger the German-language orientation skill so it walks you through the safe-setup checklist (Resolve running? Studio edition? External Scripting set to Local? Bootstrap completed?):
+
+```
+"Was kann der Agent? Wie fange ich an?"
+```
+
+The skill explicitly does not change any DaVinci preferences itself — it tells you what to click. Only when all four prerequisites are confirmed does it suggest the first read-only commands:
 
 ```
 "Liste meine offenen Projekte."
@@ -35,7 +41,7 @@ After install, with DaVinci Resolve open:
 "Zeig mir die Bins im aktuellen Projekt."
 ```
 
-These are read-only — safe to verify the setup works. Then the orientation skill takes over and walks through what else is possible.
+Safe to verify the wiring works. From there, the skill shows you four task clusters and concrete prompt templates.
 
 ## Troubleshooting
 

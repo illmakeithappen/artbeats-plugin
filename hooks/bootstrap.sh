@@ -160,21 +160,10 @@ check_resolve_paths() {
   [[ -f "$lib" ]] || warn "Resolve scripting lib not found at $lib"
 }
 
-# The hosted artbeats MCP at https://artbeats.vercel.app/mcp validates a Bearer
-# token. Without ARTBEATS_TOKEN in the env, the MCP entry in .mcp.json resolves
-# to "Bearer " and every call 401s.
-check_artbeats_token() {
-  if [[ -z "${ARTBEATS_TOKEN:-}" ]]; then
-    warn "ARTBEATS_TOKEN not set — the hosted artbeats MCP will 401."
-    warn "  Ask Florian for a token, then add to your shell: export ARTBEATS_TOKEN=..."
-  fi
-}
-
 main() {
   local mcp; mcp=$(detect_mcp)
   log "active MCP candidate: $mcp"
   check_resolve_paths
-  check_artbeats_token
   case "$mcp" in
     samuelgursky) bootstrap_samuelgursky ;;
     lordhoell)    bootstrap_lordhoell    ;;
