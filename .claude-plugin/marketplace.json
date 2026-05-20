@@ -1,0 +1,15 @@
+{
+  "name": "artbeats-marketplace",
+  "description": "artbeats plugin distribution (single plugin, two surfaces: Claude Code + Claude Cowork).",
+  "owner": {
+    "name": "Florian Gitt",
+    "email": "chef@gitthub.org"
+  },
+  "plugins": [
+    {
+      "name": "artbeats",
+      "source": "./",
+      "description": "Close the loop between client comments and DaVinci Resolve mutations."
+    }
+  ]
+}

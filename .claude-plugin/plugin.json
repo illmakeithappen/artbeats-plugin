@@ -1,0 +1,12 @@
+{
+  "name": "artbeats",
+  "version": "0.0.0",
+  "description": "DaVinci Resolve MCP bundle + German orientation skill for editors new to coding agents in post-production.",
+  "author": {
+    "name": "Florian Gitt",
+    "email": "chef@gitthub.org"
+  },
+  "license": "Proprietary",
+  "homepage": "https://github.com/illmakeithappen/artbeats-plugin",
+  "keywords": ["davinci-resolve", "post-production", "frameio", "video-editing", "german"]
+}
